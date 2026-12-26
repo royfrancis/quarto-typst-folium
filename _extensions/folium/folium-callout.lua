@@ -9,6 +9,12 @@
 -- numbered title that only the default layout has, and Quarto wraps it in the
 -- figure that the reference points to. Margin callouts are left alone too,
 -- since Quarto places them in the margin.
+--
+-- Quarto's call of `callout` does not say which type the callout is, only its
+-- colors, so each callout that Quarto writes gets a marker as the first thing
+-- in its body, `#callout-kind("<type>")`, which `callout` reads and removes.
+local known_types = { note = true, tip = true, warning = true, caution = true, important = true }
+
 local function is_margin(callout)
   for _, class in ipairs(callout.attr.classes) do
     if class == "column-margin" or class == "aside" then
@@ -19,11 +25,19 @@ local function is_margin(callout)
 end
 
 function Callout(callout)
-  if FORMAT ~= "typst" or callout.appearance ~= "simple" then
+  if FORMAT ~= "typst" then
     return nil
   end
-  if callout.attr.identifier ~= "" or is_margin(callout) then
-    return nil
+
+  if callout.appearance ~= "simple" or callout.attr.identifier ~= "" or is_margin(callout) then
+    local kind = tostring(callout.type)
+    if not known_types[kind] then
+      return nil
+    end
+    local content = pandoc.Blocks({ pandoc.RawBlock("typst", '#callout-kind("' .. kind .. '")') })
+    content:extend(quarto.utils.as_blocks(callout.content))
+    callout.content = content
+    return callout
   end
 
   local title = quarto.utils.as_inlines(callout.title)

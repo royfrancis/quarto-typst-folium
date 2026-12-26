@@ -83,6 +83,34 @@
     mainfont: "$mainfont$",
   $endif$
 
+  $if(codefont)$
+    codefont: ($for(codefont)$"$it$",$endfor$),
+  $endif$
+
+  $if(mathfont)$
+    mathfont: ($for(mathfont)$"$it$",$endfor$),
+  $endif$
+
+  $if(linestretch)$
+    linestretch: $linestretch$,
+  $endif$
+
+  $if(keywords)$
+    keywords: ($for(keywords)$[$it$],$endfor$),
+  $endif$
+
+  $if(toc)$
+    toc: true,
+  $endif$
+
+  $if(toc-depth)$
+    toc-depth: $toc-depth$,
+  $endif$
+
+  $if(toc-title)$
+    toc-title: [$toc-title$],
+  $endif$
+
   $if(lang)$
     lang: "$lang$",
   $endif$
