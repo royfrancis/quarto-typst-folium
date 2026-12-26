@@ -1,7 +1,7 @@
 title: Folium
 author: Roy Francis
 version: 0.2.0
-quarto-required: ">=1.8.0"
+quarto-required: ">=1.9.36"
 contributes:
   formats:
     typst:
@@ -10,11 +10,13 @@ contributes:
       section-numbering: 1.1.1
       columns: 1
       mainfont: "Lato"
+      # The cover, its background and the logo position are designed for A4,
+      # the only supported paper size.
       papersize: "a4"
-      margin-left: 2.15cm
-      margin-right: 2.15cm
-      margin-top: 3cm
-      margin-bottom: 3cm
+      # No page margins here: Quarto's default is 1.25in on every side, and a
+      # `margin` map set here would also resize the margin column of a document
+      # that has one. A document changes them with `margin: {x: 2cm, y: 3cm}`;
+      # flat keys such as `margin-left` have no effect on a PDF.
       # Default cover settings, exposed to users as `folium:`. folium.lua copies
       # these into any `folium` key the document did not set. They live under a
       # reserved name because a top-level `folium:` in document frontmatter
@@ -26,7 +28,7 @@ contributes:
         logo-height: 0.8cm
         font-size: 12pt
         background:
-          path: assets/bg.png
+          path: assets/bg.jpg
       template-partials:
         - typst-template.typ
         - typst-show.typ
