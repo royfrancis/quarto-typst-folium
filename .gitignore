@@ -8,3 +8,6 @@ docs
 todo.txt
 *.pdf
 .claude
+_plan.md
+_test/
+test

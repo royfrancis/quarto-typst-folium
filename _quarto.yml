@@ -17,7 +17,7 @@ website:
       - text: "Usage"
         href: "reports/usage.qmd"
       - text: "Versions"
-        href: "CHANGELOG.md"
+        href: "https://royfrancis.github.io/quarto-typst-folium/CHANGELOG.html"
   page-footer:
     border: false
     left: "{{< meta current_year >}} [NBIS](https://nbis.se)"

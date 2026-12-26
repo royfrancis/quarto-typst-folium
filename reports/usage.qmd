@@ -6,7 +6,7 @@ description: "Set up and render NBIS reports with the Folium Typst template."
 
 ## Start a project
 
-Folium requires Quarto 1.8 or later. Create a project from the template:
+Folium requires Quarto 1.9 or later (1.9.36, the first stable 1.9 release). Create a project from the template:
 
 ```bash
 quarto use template royfrancis/quarto-typst-folium
@@ -21,6 +21,12 @@ quarto add royfrancis/quarto-typst-folium
 ```
 
 This adds `_extensions/` and nothing else, so there is no `_quarto.yml` to hold the report data. Set `nbis` in the frontmatter of each report.
+
+::: {.callout-important}
+## A4 paper only
+
+The template is designed for A4, which is the default and the only supported paper size. The cover, its background image and the position of the logo depend on it. Do not change `papersize`.
+:::
 
 ## Configure the report
 
@@ -40,11 +46,11 @@ nbis:
       roles: "Principal Investigator"
 ```
 
-`name` is required. `email` is optional. `affiliation` and `roles` accept either a string or a list. Contributors without a role appear under **Contributor**.
+`name` is required. `email` is optional and becomes a `mailto:` link on the cover. `affiliation` and `roles` accept either a string or a list. Contributors without a role appear under **Contributor**.
 
-`id` is the support issue number. It appears in the header of every page after the cover. To show it on the cover as well, add it to the subtitle with the `meta` shortcode, as `reports/report.qmd` does.
+`id` is the support issue number. It appears in the header of every page after the cover. To show it on the cover as well, add it to the subtitle with the `meta` shortcode, as `reports/report.qmd` does. Quote the `id`: YAML reads an unquoted `0042` as the number 42 and drops the leading zeros.
 
-The cover defaults to class `NBIS REPORT`, the bundled NBIS logo and background, a logo height of `0.8cm`, and a font size of `12pt`. Override only the presentation values you need under `folium`; every omitted value retains its extension default:
+The cover defaults to class `NBIS REPORT`, the bundled NBIS logo and background, a logo height of `0.8cm`, and a font size of `12pt`. Override only the presentation values you need under `folium`; every value that is omitted or left blank retains its extension default:
 
 ```yaml
 folium:
@@ -54,10 +60,18 @@ folium:
   logo-height: 1cm
   font-size: 11pt
   background:
-    path: assets/images/custom-bg.png
+    path: assets/images/custom-bg.jpg
 ```
 
-A path is relative to the file that sets it: to the project root in `_quarto.yml`, and to the report in its frontmatter. A report in `reports/` that uses a file from the project's `assets/` folder therefore needs `../assets/logos/custom-logo.svg`.
+A path is relative to the file that sets it: to the project root in `_quarto.yml`, and to the report in its frontmatter. A report in `reports/` that uses a file from the project's `assets/` folder therefore needs `../assets/logos/custom-logo.svg`. `logo` and `background` also accept the plain path, `logo: assets/logos/custom-logo.svg`, as a shorthand for `path:`.
+
+The omitted values come from the extension defaults, not from `_quarto.yml`. A `folium` key in a report replaces the whole `folium` key of `_quarto.yml`, because Quarto does not merge top-level keys. A report that sets only `class` therefore does not get a `logo` or `background` set in `_quarto.yml`; repeat the values that the report needs. In a report in `reports/`:
+
+```yaml
+folium:
+  class: "NBIS PROJECT PLAN"
+  logo: ../assets/logos/custom-logo.svg
+```
 
 To leave out the logo or the background image, set it to `false`:
 
@@ -67,7 +81,7 @@ folium:
   background: false
 ```
 
-The extension provides the PDF defaults, including A4 paper, Lato, one column, numbered sections, and report margins. Enable the format in the frontmatter of each report, as `reports/report.qmd` does:
+The extension provides the PDF defaults, including A4 paper, Lato, one column and numbered sections. The page margins are Quarto's own default. Enable the format in the frontmatter of each report, as `reports/report.qmd` does:
 
 ```yaml
 format:
@@ -81,14 +95,18 @@ Project or document settings override these defaults. For example:
 ```yaml
 format:
   folium-typst:
-    papersize: us-letter
     columns: 2
     number-sections: false
-    margin-left: 2cm
-    margin-right: 2cm
+    margin:
+      x: 2cm
+      y: 3cm
 ```
 
-The margins are set with `margin-left`, `margin-right`, `margin-top` and `margin-bottom`, which default to 2.15 cm, 2.15 cm, 3 cm and 3 cm. The cover logo is placed at the left and top margins.
+The page margins are `1.25in` on every side by default, and the cover logo is placed at the left and top margins. Change them with the `margin` map, which takes any of `x` (left and right), `y` (top and bottom), `left`, `right`, `top` and `bottom`. A side that the map does not name gets Typst's own default (2.5 cm) and not `1.25in`, so give both `x` and `y`. The map is the only form that works: `margin-left`, `margin-right`, `margin-top` and `margin-bottom` are ignored in a PDF. A document with a margin column (see below) is laid out from `margin.left` and `margin.right` (or `x`): the left margin is the space left of the text and the right margin is the distance of the margin column from the page edge. Its main column is therefore narrower than that of a document without one. Set its top and bottom margins with `top` and `bottom`, because Quarto ignores `y` there.
+
+These standard options are honoured: `margin` (as a map), `columns`, `mainfont`, `font-paths`, `number-sections`, `section-numbering`, `lang`, `region`, `fontsize`, `codefont`, `mathfont`, `linestretch`, `keywords`, `toc`, `toc-depth` and `toc-title`. `fontsize` is an alias of `folium.font-size`, which wins when both are set. `linestretch` multiplies the template's line spacing, so `1` is the default. Other options that style the document, such as `abstract` or `linkcolor`, have no effect. Options that Quarto handles outside the template, such as `bibliography`, `csl` and `bibliographystyle`, work as usual.
+
+The cover is laid out to fit one page, and may use the bottom margin. A title or description that is long moves the title block down, below the logo. A cover that still does not fit makes the render stop with a message that says how many points it is too tall, so that no text is lost; shorten the text, use fewer roles or reduce `folium.font-size`.
 
 Document frontmatter supplies the report text:
 
@@ -106,7 +124,7 @@ Top-level headings can be written with `#` or `##`. If a document has no `#` hea
 
 ## Language, numbering and fonts
 
-Set the document language with `lang`, and optionally `region`. The default is English. The language sets hyphenation, quotation marks and generated labels such as figure captions ("Figur 1") and callout titles ("Notera"). The `Contents` heading is the exception; see the next section.
+Set the document language with `lang`, and optionally `region`. The default is English. The language sets hyphenation, quotation marks and generated labels such as figure captions ("Figur 1"), callout titles ("Notera") and the title of the contents page. Two labels are written by the template itself, the `PAGE` label in the footer and the `Contributor` group for contributors without a role. These are translated for English and Swedish (`SIDA`, `Medverkande`), and any other language falls back to English.
 
 ```yaml
 lang: sv
@@ -132,7 +150,16 @@ format:
 
 ## Contents and columns
 
-The template does not add a contents page automatically. For a contents page, add:
+A contents page is added with `toc: true`. It comes after the cover, on a page of its own, and stays one column in a report of two columns. `toc-depth` limits the heading levels it lists, and `toc-title` sets its title. Without `toc-title`, Quarto supplies a title that follows `lang`, for example `Table of contents`, or `Innehållsförteckning` for `sv`.
+
+```yaml
+format:
+  folium-typst:
+    toc: true
+    toc-depth: 2
+```
+
+To put the contents somewhere else in the report, leave `toc` off and add it as raw Typst where you want it:
 
 ````markdown
 ```{=typst}
@@ -141,9 +168,9 @@ The template does not add a contents page automatically. For a contents page, ad
 ```
 ````
 
-The heading is `Contents`, whichever `lang` is set. To change it, pass a title, for example `#outline(title: [Innehåll])`.
+The title of this form is Typst's own and follows `lang`, for example `Innehåll` for `sv`. To change it, pass a title, for example `#outline(title: [Table of contents])`. A report that sets `toc: true` and also adds `#outline()` has two contents pages.
 
-For a two-column report, set `columns: 2`. The cover remains one column automatically. Keep the contents page one column with:
+For a two-column report, set `columns: 2`. The cover remains one column automatically. Keep a contents page that is added by hand one column with:
 
 ````markdown
 ```{=typst}

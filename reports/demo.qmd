@@ -269,7 +269,9 @@ More figure options and layouts are described [here](https://quarto.org/docs/aut
 ```{=typst}
 #figure(
   image("assets/image.webp", width: 30%),
-  caption: [This is a caption.]
+  caption: [This is a caption.],
+  kind: "quarto-float-fig",
+  supplement: [Figure]
 )
 ```
 ````
@@ -277,9 +279,13 @@ More figure options and layouts are described [here](https://quarto.org/docs/aut
 ```{=typst} 
 #figure(
   image("assets/image.webp", width: 30%),
-  caption: [This is a caption.]
+  caption: [This is a caption.],
+  kind: "quarto-float-fig",
+  supplement: [Figure]
 )
 ```
+
+Quarto numbers its own figures under the kind `quarto-float-fig`. With the same `kind`, a Typst figure continues that numbering; without it, Typst starts again from 1.
 
 For more information on figures, see [here](https://quarto.org/docs/authoring/figures.html). Images generated through code are not covered here.
 
@@ -586,7 +592,7 @@ Shortcodes are documented [here](https://quarto.org/docs/authoring/shortcodes.ht
 
 ## General tips
 
-Use level-2 headings (`##`) as the highest heading level, because the document title occupies level 1:
+Headings can start at level 1 (`#`) or level 2 (`##`). If a document has no `#` headings, Quarto treats `##` as the top level, as in these demos, and numbering still starts at 1:
 
 ```
 ## Section A

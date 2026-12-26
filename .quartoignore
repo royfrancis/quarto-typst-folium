@@ -1,4 +1,10 @@
-.DS_Store
+**/.DS_Store
 AGENTS.md
 README.md
-*.pdf
+**/*.pdf
+**/test
+assets/images/bg.jpg
+assets/images/typst.png
+assets/logos/favicon.png
+assets/logos/nbis-scilifelab.png
+assets/logos/nbis-scilifelab.svg

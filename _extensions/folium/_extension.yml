@@ -1,6 +1,6 @@
 title: Folium
 author: Roy Francis
-version: 0.2.0
+version: 0.3.0
 quarto-required: ">=1.9.36"
 contributes:
   formats:
