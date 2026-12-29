@@ -1,7 +1,8 @@
-## Changelog
+## Versions
 
 ### v0.3.0
 
+- 26-Dec-2026
 - Minimum Quarto version is 1.9.36, the first stable 1.9 release. Quarto 1.8 lacks a function that the template needs
 - The documentation states that the template is for A4 paper only
 - A `folium` key, or a value under it, that is left blank uses the extension default. A blank `folium` dropped the class, logo and background before, and a blank `logo` or `background` stopped the render
